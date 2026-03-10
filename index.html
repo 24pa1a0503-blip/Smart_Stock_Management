@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StockGuard — Smart Inventory Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+
+:root{
+  --c-bg:#F7F6F3;
+  --c-surface:#FFFFFF;
+  --c-surface2:#F0EEE9;
+  --c-border:#E2DDD6;
+  --c-border2:#D4CFC7;
+  --c-ink:#1A1A18;
+  --c-ink2:#3C3C38;
+  --c-muted:#8A8880;
+  --c-muted2:#B8B5AF;
+
+  --c-brand:#1B4332;
+  --c-brand2:#2D6A4F;
+  --c-brand3:#40916C;
+  --c-brand-bg:#EAF4EE;
+
+  --c-red:#C0392B;
+  --c-red-bg:#FDF0EE;
+  --c-red-border:#F5C6C0;
+  --c-amber:#B7600A;
+  --c-amber-bg:#FEF5E7;
+  --c-amber-border:#F5DBA8;
+  --c-blue:#1A5C8A;
+  --c-blue-bg:#EBF4FB;
+  --c-blue-border:#B8D7EF;
+  --c-green:#1B6B3A;
+  --c-green-bg:#EAF4EE;
+  --c-green-border:#A8D5BA;
+
+  --sb-w:252px;
+  --top-h:60px;
+  --r:10px;
+  --r2:14px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.06),0 2px 8px rgba(0,0,0,0.05);
+  --shadow:0 2px 4px rgba(0,0,0,0.06),0 6px 20px rgba(0,0,0,0.07);
+  --shadow-lg:0 8px 16px rgba(0,0,0,0.08),0 24px 56px rgba(0,0,0,0.1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:15px;-webkit-font-smoothing:antialiased;}
+body{font-family:'DM Sans',sans-serif;background:var(--c-bg);color:var(--c-ink);min-height:100vh;}
+button,input,select{font-family:'DM Sans',sans-serif;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--c-border2);border-radius:3px;}
+input::placeholder{color:var(--c-muted2);}
+
+.hide{display:none!important;}
+.serif{font-family:'DM Serif Display',serif;}
+
+#auth-screen{display:none;min-height:100vh;background:var(--c-brand);position:relative;overflow:hidden;}
+
+.auth-bg{position:absolute;inset:0;}
+.auth-bg::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(64,145,108,0.35) 0%,transparent 65%);
+  top:-200px;right:-100px;pointer-events:none;}
+.auth-bg::after{content:'';position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,106,79,0.4) 0%,transparent 60%);
+  bottom:-150px;left:-100px;pointer-events:none;}
+.auth-dots{position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,0.06) 1px,transparent 1px);
+  background-size:28px 28px;}
+
+.auth-layout{position:relative;z-index:5;display:grid;grid-template-columns:1fr 440px;min-height:100vh;}
+
+.auth-left{display:flex;flex-direction:column;justify-content:center;padding:60px 64px;}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:64px;}
+.auth-logo-icon{width:40px;height:40px;background:var(--c-brand3);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.25);}
+.auth-logo-name{font-family:'DM Serif Display',serif;font-size:20px;color:#fff;letter-spacing:-0.01em;}
+.auth-hero{font-family:'DM Serif Display',serif;font-size:52px;line-height:1.1;
+  color:#fff;letter-spacing:-0.02em;margin-bottom:22px;}
+.auth-hero em{font-style:italic;color:rgba(255,255,255,0.6);}
+.auth-tagline{font-size:15px;color:rgba(255,255,255,0.5);line-height:1.75;
+  max-width:380px;margin-bottom:56px;}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.feat{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px;padding:18px;transition:background 0.2s;}
+.feat:hover{background:rgba(255,255,255,0.08);}
+.feat-emoji{font-size:22px;margin-bottom:10px;}
+.feat-h{font-size:12px;font-weight:700;color:rgba(255,255,255,0.85);
+  letter-spacing:0.05em;text-transform:uppercase;margin-bottom:4px;}
+.feat-p{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.55;}
+
+.auth-right{display:flex;align-items:center;justify-content:center;padding:24px;
+  background:rgba(0,0,0,0.15);border-left:1px solid rgba(255,255,255,0.07);}
+.auth-card{background:#fff;border-radius:20px;padding:36px 32px;
+  width:100%;box-shadow:var(--shadow-lg);}
+.auth-card-title{font-family:'DM Serif Display',serif;font-size:26px;
+  color:var(--c-brand);margin-bottom:4px;}
+.auth-card-sub{font-size:13px;color:var(--c-muted);margin-bottom:24px;}
+
+.auth-tabs{display:flex;background:var(--c-surface2);border-radius:var(--r);padding:3px;margin-bottom:24px;}
+.auth-tab-btn{flex:1;padding:9px 12px;border-radius:8px;border:none;background:transparent;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  color:var(--c-muted);cursor:pointer;transition:all 0.2s;}
+.auth-tab-btn.active{background:#fff;color:var(--c-brand);
+  box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+
+.msg-box{display:none;font-size:12.5px;padding:10px 14px;border-radius:8px;margin-bottom:14px;line-height:1.5;}
+.msg-box.err{background:var(--c-red-bg);border:1px solid var(--c-red-border);color:var(--c-red);}
+.msg-box.ok{background:var(--c-green-bg);border:1px solid var(--c-green-border);color:var(--c-green);}
+
+.fl{margin-bottom:14px;}
+.fl label{display:block;font-size:11px;font-weight:700;color:var(--c-ink2);
+  letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px;}
+.fl .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fi{width:100%;background:var(--c-bg);border:1.5px solid var(--c-border);border-radius:var(--r);
+  padding:11px 14px;color:var(--c-ink);font-size:14px;outline:none;transition:all 0.18s;}
+.fi:focus{border-color:var(--c-brand3);box-shadow:0 0 0 3px rgba(64,145,108,0.12);}
+.pw-wrap{position:relative;}
+.pw-wrap .fi{padding-right:42px;}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  border:none;background:none;cursor:pointer;color:var(--c-muted);font-size:16px;
+  padding:2px;line-height:1;}
+.forgot{float:right;font-size:12px;color:var(--c-brand3);cursor:pointer;
+  text-decoration:none;font-weight:500;}
+.forgot:hover{text-decoration:underline;}
+
+.btn-full{width:100%;padding:13px;border-radius:var(--r);border:none;
+  background:var(--c-brand);color:#fff;font-size:14px;font-weight:700;
+  cursor:pointer;letter-spacing:0.01em;transition:all 0.18s;margin-top:2px;}
+.btn-full:hover{background:var(--c-brand2);box-shadow:0 6px 20px rgba(27,67,50,0.3);}
+.btn-full:disabled{opacity:0.55;cursor:not-allowed;box-shadow:none;}
+
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--c-border);}
+.divider span{font-size:11px;color:var(--c-muted);font-weight:500;letter-spacing:0.04em;}
+
+.google-btn{width:100%;padding:11px;border-radius:var(--r);
+  border:1.5px solid var(--c-border);background:#fff;
+  color:var(--c-ink2);font-size:13px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.18s;}
+.google-btn:hover{border-color:var(--c-brand3);background:var(--c-brand-bg);}
+.auth-footer-note{text-align:center;font-size:11px;color:var(--c-muted);margin-top:18px;}
+
+#app-screen{display:none;min-height:100vh;}
+
+.sidebar{
+  position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;
+  background:var(--c-brand);display:flex;flex-direction:column;z-index:100;
+  transition:transform 0.28s cubic-bezier(0.4,0,0.2,1);
+}
+.sb-head{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-logo{display:flex;align-items:center;gap:10px;}
+.sb-logo-icon{width:34px;height:34px;background:var(--c-brand3);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sb-logo-text .name{font-family:'DM Serif Display',serif;font-size:16px;color:#fff;}
+.sb-logo-text .tagline{font-size:9.5px;color:rgba(255,255,255,0.35);
+  letter-spacing:0.1em;text-transform:uppercase;margin-top:1px;}
+
+.sb-nav{padding:12px 10px;flex:1;overflow-y:auto;}
+.sb-section{font-size:9px;font-weight:700;color:rgba(255,255,255,0.25);
+  letter-spacing:0.14em;text-transform:uppercase;padding:0 8px;margin:14px 0 5px;}
+.sb-section:first-child{margin-top:0;}
+.sb-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;
+  border-radius:9px;border:none;background:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;
+  color:rgba(255,255,255,0.45);text-align:left;transition:all 0.15s;
+  margin-bottom:1px;position:relative;}
+.sb-btn:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.82);}
+.sb-btn.active{background:rgba(255,255,255,0.1);color:#fff;font-weight:600;}
+.sb-btn.active::before{content:'';position:absolute;left:0;top:22%;height:56%;
+  width:3px;background:var(--c-brand3);border-radius:0 3px 3px 0;}
+.sb-icon{font-size:17px;width:22px;text-align:center;flex-shrink:0;}
+.sb-badge{margin-left:auto;font-size:10px;font-weight:700;border-radius:20px;
+  padding:1px 7px;min-width:18px;text-align:center;}
+.sb-badge.red{background:var(--c-red);color:#fff;}
+.sb-badge.amber{background:var(--c-amber);color:#fff;}
+
+.sb-foot{padding:12px 10px;border-top:1px solid rgba(255,255,255,0.08);}
+
+.sb-user{display:flex;align-items:center;gap:9px;padding:9px 10px;
+  border-radius:9px;cursor:pointer;transition:background 0.15s;position:relative;}
+.sb-user:hover{background:rgba(255,255,255,0.07);}
+.sb-av{width:32px;height:32px;border-radius:50%;background:var(--c-brand3);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  font-weight:700;color:#fff;flex-shrink:0;text-transform:uppercase;}
+.sb-uinfo{flex:1;min-width:0;}
+.sb-uname{font-size:12.5px;font-weight:600;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-uemail{font-size:10.5px;color:rgba(255,255,255,0.35);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-caret{color:rgba(255,255,255,0.3);font-size:12px;flex-shrink:0;}
+
+.sb-dropdown{position:absolute;bottom:calc(100% + 6px);left:0;right:0;
+  background:#fff;border:1px solid var(--c-border);border-radius:12px;
+  box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:200;}
+.sb-dropdown.open{display:block;}
+.sb-dd-item{padding:9px 12px;border-radius:8px;font-size:13px;
+  color:var(--c-ink2);cursor:pointer;transition:background 0.1s;
+  display:flex;align-items:center;gap:8px;}
+.sb-dd-item:hover{background:var(--c-surface2);}
+.sb-dd-item.danger{color:var(--c-red);}
+.sb-dd-sep{height:1px;background:var(--c-border);margin:4px 0;}
+
+.main{margin-left:var(--sb-w);min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:var(--top-h);padding:0 28px;background:var(--c-surface);
+  border-bottom:1px solid var(--c-border);display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:50;gap:16px;}
+.topbar-left{min-width:0;}
+.page-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--c-brand);
+  letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.page-sub{font-size:11.5px;color:var(--c-muted);margin-top:1px;white-space:nowrap;}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+
+.mob-menu-btn{display:none;width:36px;height:36px;border-radius:9px;border:1.5px solid var(--c-border);
+  background:#fff;cursor:pointer;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.mob-user-btn{display:none;width:34px;height:34px;border-radius:50%;
+  background:var(--c-brand3);border:none;cursor:pointer;align-items:center;
+  justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;}
+
+.mob-user-wrap{position:relative;}
+.mob-user-menu{position:absolute;top:calc(100% + 8px);right:0;
+  background:#fff;border:1px solid var(--c-border);border-radius:12px;
+  box-shadow:var(--shadow-lg);padding:6px;min-width:200px;display:none;z-index:300;}
+.mob-user-menu.open{display:block;}
+.mob-menu-header{padding:10px 12px 8px;border-bottom:1px solid var(--c-border);margin-bottom:4px;}
+.mob-menu-name{font-size:13px;font-weight:600;color:var(--c-ink);}
+.mob-menu-email{font-size:11px;color:var(--c-muted);margin-top:1px;}
+.mob-menu-item{padding:9px 12px;border-radius:8px;font-size:13px;
+  color:var(--c-ink2);cursor:pointer;transition:background 0.1s;
+  display:flex;align-items:center;gap:8px;}
+.mob-menu-item:hover{background:var(--c-surface2);}
+.mob-menu-item.danger{color:var(--c-red);}
+
+.crit-chip{display:flex;align-items:center;gap:5px;padding:5px 11px;
+  border-radius:20px;font-size:11.5px;font-weight:600;
+  background:var(--c-red-bg);border:1px solid var(--c-red-border);color:var(--c-red);
+  animation:chipPulse 2.5s ease-in-out infinite;}
+@keyframes chipPulse{0%,100%{opacity:1;}50%{opacity:0.65;}}
+
+.btn-primary{padding:9px 18px;border-radius:var(--r);border:none;
+  background:var(--c-brand);color:#fff;font-size:13px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.18s;
+  white-space:nowrap;}
+.btn-primary:hover{background:var(--c-brand2);box-shadow:0 4px 14px rgba(27,67,50,0.25);}
+.btn-outline{padding:9px 16px;border-radius:var(--r);border:1.5px solid var(--c-border);
+  background:#fff;color:var(--c-ink2);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.18s;white-space:nowrap;}
+.btn-outline:hover{border-color:var(--c-brand3);color:var(--c-brand);}
+
+.content{padding:24px 28px;flex:1;min-width:0;}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r2);
+  padding:20px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  transition:transform 0.18s,box-shadow 0.18s;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.stat-card-stripe{position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card-stripe.red{background:var(--c-red);}
+.stat-card-stripe.amber{background:var(--c-amber);}
+.stat-card-stripe.blue{background:var(--c-blue);}
+.stat-card-stripe.green{background:var(--c-green);}
+.stat-label{font-size:10.5px;font-weight:700;color:var(--c-muted);
+  letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;}
+.stat-value{font-size:44px;font-weight:800;line-height:1;letter-spacing:-0.03em;margin-bottom:6px;}
+.stat-value.red{color:var(--c-red);}
+.stat-value.amber{color:var(--c-amber);}
+.stat-value.blue{color:var(--c-blue);}
+.stat-value.green{color:var(--c-green);}
+.stat-desc{font-size:11.5px;color:var(--c-muted);}
+.stat-bg-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  font-size:36px;opacity:0.07;}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.grid-31{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:20px;}
+.grid-13{display:grid;grid-template-columns:1fr 1.6fr;gap:16px;margin-bottom:20px;}
+
+.card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r2);
+  box-shadow:var(--shadow-sm);overflow:hidden;}
+.card-head{padding:16px 20px 12px;border-bottom:1px solid var(--c-border);}
+.card-title{font-size:13.5px;font-weight:700;color:var(--c-ink);}
+.card-sub{font-size:11.5px;color:var(--c-muted);margin-top:2px;}
+.card-body{padding:16px 20px;}
+
+.chart-box{position:relative;width:100%;height:220px;}
+
+.tbl-wrap{overflow-x:auto;}
+.tbl-toolbar{padding:14px 20px;border-bottom:1px solid var(--c-border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.tbl-title{font-size:14px;font-weight:700;color:var(--c-ink);}
+.tbl-count{font-size:12px;color:var(--c-muted);font-weight:400;margin-left:4px;}
+.tbl-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.search-input-wrap{display:flex;align-items:center;gap:6px;
+  background:var(--c-bg);border:1.5px solid var(--c-border);border-radius:9px;padding:7px 12px;}
+.search-input-wrap input{background:none;border:none;outline:none;
+  font-size:13px;color:var(--c-ink);width:200px;font-family:'DM Sans',sans-serif;}
+.search-input-wrap:focus-within{border-color:var(--c-brand3);}
+.filter-sel{background:var(--c-bg);border:1.5px solid var(--c-border);border-radius:9px;
+  padding:7px 10px;font-size:12.5px;color:var(--c-ink2);outline:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;}
+.filter-sel:focus{border-color:var(--c-brand3);}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--c-bg);}
+th{padding:10px 16px;text-align:left;font-size:10px;font-weight:700;
+  color:var(--c-muted);letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;}
+td{padding:12px 16px;border-top:1px solid var(--c-surface2);font-size:13px;
+  color:var(--c-ink2);vertical-align:middle;}
+.trow:hover td{background:var(--c-bg);}
+.trow{transition:background 0.1s;}
+.prod-name{font-weight:600;color:var(--c-ink);font-size:13.5px;}
+.prod-cat{font-size:11px;color:var(--c-muted);margin-top:1px;}
+.mono{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--c-blue);
+  background:var(--c-blue-bg);padding:2px 8px;border-radius:5px;}
+.days-big{font-size:15px;font-weight:800;letter-spacing:-0.02em;}
+
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;
+  padding:3px 8px;border-radius:20px;letter-spacing:0.03em;white-space:nowrap;border:1px solid;}
+.b-red{background:var(--c-red-bg);color:var(--c-red);border-color:var(--c-red-border);}
+.b-amber{background:var(--c-amber-bg);color:var(--c-amber);border-color:var(--c-amber-border);}
+.b-blue{background:var(--c-blue-bg);color:var(--c-blue);border-color:var(--c-blue-border);}
+.b-green{background:var(--c-green-bg);color:var(--c-green);border-color:var(--c-green-border);}
+.b-gray{background:#F3F4F6;color:#6B7280;border-color:#E5E7EB;}
+
+.act-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;
+  cursor:pointer;border:1.5px solid;transition:all 0.12s;font-family:'DM Sans',sans-serif;}
+.act-edit{color:var(--c-blue);border-color:rgba(26,92,138,0.25);background:var(--c-blue-bg);}
+.act-edit:hover{background:rgba(26,92,138,0.15);border-color:var(--c-blue);}
+.act-del{color:var(--c-red);border-color:rgba(192,57,43,0.2);background:var(--c-red-bg);}
+.act-del:hover{background:rgba(192,57,43,0.12);border-color:var(--c-red);}
+
+.alert-list{display:flex;flex-direction:column;gap:10px;}
+.alert-item{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r2);
+  padding:16px 18px;display:flex;align-items:center;gap:16px;
+  box-shadow:var(--shadow-sm);transition:transform 0.15s;}
+.alert-item:hover{transform:translateX(4px);}
+.alert-item.crit{border-left:4px solid var(--c-red);}
+.alert-item.warn{border-left:4px solid var(--c-amber);}
+.alert-item.mon{border-left:4px solid var(--c-blue);}
+.alert-circle{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;}
+.alert-circle.crit{background:var(--c-red-bg);}
+.alert-circle.warn{background:var(--c-amber-bg);}
+.alert-circle.mon{background:var(--c-blue-bg);}
+.alert-days{font-size:13px;font-weight:800;letter-spacing:-0.01em;}
+.alert-days.crit{color:var(--c-red);}
+.alert-days.warn{color:var(--c-amber);}
+.alert-days.mon{color:var(--c-blue);}
+.alert-info{flex:1;min-width:0;}
+.alert-name{font-size:14px;font-weight:600;color:var(--c-ink);}
+.alert-meta{font-size:11.5px;color:var(--c-muted);margin-top:2px;}
+.act-chip{padding:7px 14px;border-radius:8px;font-size:11px;font-weight:700;
+  border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;letter-spacing:0.03em;
+  transition:opacity 0.15s;}
+.act-chip:hover{opacity:0.85;}
+.act-chip.red{background:var(--c-red);color:#fff;}
+.act-chip.amber{background:var(--c-amber);color:#fff;}
+.act-chip.blue{background:var(--c-blue);color:#fff;}
+
+.demand-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.dem-card{border-radius:var(--r2);padding:20px;border:1px solid;text-align:center;}
+.dem-card.green{background:var(--c-green-bg);border-color:var(--c-green-border);}
+.dem-card.amber{background:var(--c-amber-bg);border-color:var(--c-amber-border);}
+.dem-card.red{background:var(--c-red-bg);border-color:var(--c-red-border);}
+.dem-val{font-size:40px;font-weight:800;line-height:1;margin-bottom:4px;letter-spacing:-0.03em;}
+.dem-card.green .dem-val{color:var(--c-green);}
+.dem-card.amber .dem-val{color:var(--c-amber);}
+.dem-card.red .dem-val{color:var(--c-red);}
+.dem-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;}
+.dem-card.green .dem-lbl{color:#1A5C35;}
+.dem-card.amber .dem-lbl{color:#92520C;}
+.dem-card.red .dem-lbl{color:#9B2C1C;}
+
+.info-strip{background:var(--c-blue-bg);border:1px solid var(--c-blue-border);
+  border-radius:10px;padding:12px 16px;font-size:12.5px;color:var(--c-blue);
+  margin-bottom:16px;line-height:1.65;}
+
+.overlay{position:fixed;inset:0;background:rgba(15,20,15,0.45);
+  display:flex;align-items:center;justify-content:center;z-index:500;
+  padding:20px;backdrop-filter:blur(4px);}
+.modal{background:#fff;border-radius:18px;padding:28px;
+  width:540px;max-width:100%;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--c-brand);}
+.modal-x{background:var(--c-surface2);border:none;width:30px;height:30px;border-radius:8px;
+  cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;
+  transition:background 0.12s;}
+.modal-x:hover{background:var(--c-border);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-group{margin-bottom:13px;}
+.form-label{display:block;font-size:10.5px;font-weight:700;color:var(--c-ink2);
+  letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;}
+.form-input{width:100%;background:var(--c-bg);border:1.5px solid var(--c-border);
+  border-radius:var(--r);padding:10px 13px;color:var(--c-ink);font-size:13.5px;
+  font-family:'DM Sans',sans-serif;outline:none;transition:all 0.18s;}
+.form-input:focus{border-color:var(--c-brand3);box-shadow:0 0 0 3px rgba(64,145,108,0.1);}
+.form-hint{font-size:11px;color:var(--c-muted);margin-top:4px;}
+.modal-actions{display:flex;gap:8px;margin-top:18px;}
+.btn-cancel{flex:1;padding:11px;border-radius:var(--r);border:1.5px solid var(--c-border);
+  background:#fff;color:var(--c-ink2);font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background 0.12s;font-family:'DM Sans',sans-serif;}
+.btn-cancel:hover{background:var(--c-surface2);}
+.btn-save{flex:2;padding:11px;border-radius:var(--r);border:none;
+  background:var(--c-brand);color:#fff;font-size:13.5px;font-weight:700;
+  cursor:pointer;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.btn-save:hover{background:var(--c-brand2);}
+.btn-save:disabled{opacity:0.5;cursor:not-allowed;}
+
+.del-modal{width:380px;}
+.del-icon{width:52px;height:52px;background:var(--c-red-bg);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px;}
+.del-title{font-size:17px;font-weight:700;color:var(--c-ink);margin-bottom:8px;}
+.del-msg{font-size:13px;color:var(--c-muted);line-height:1.65;margin-bottom:20px;}
+.btn-del-confirm{flex:1;padding:11px;border-radius:var(--r);border:none;
+  background:var(--c-red);color:#fff;font-size:13.5px;font-weight:700;
+  cursor:pointer;transition:background 0.15s;font-family:'DM Sans',sans-serif;}
+.btn-del-confirm:hover{background:#9B2C1C;}
+
+/* ═══════════════ TOAST ═══════════════ */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 18px;border-radius:11px;
+  font-size:13px;font-weight:600;z-index:9999;display:flex;align-items:center;gap:8px;
+  box-shadow:var(--shadow);animation:toastIn 0.3s ease;}
+.toast.ok{background:#fff;border:1.5px solid var(--c-green-border);color:var(--c-green);}
+.toast.err{background:#fff;border:1.5px solid var(--c-red-border);color:var(--c-red);}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+.prog-row{margin-bottom:13px;}
+.prog-row:last-child{margin-bottom:0;}
+.prog-label-row{display:flex;justify-content:space-between;margin-bottom:5px;}
+.prog-name{font-size:12.5px;font-weight:500;color:var(--c-ink2);}
+.prog-count{font-size:12.5px;font-weight:700;}
+.prog-bg{height:5px;background:var(--c-surface2);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.7s cubic-bezier(0.4,0,0.2,1);}
+
+.empty{text-align:center;padding:52px 20px;}
+.empty-emoji{font-size:36px;margin-bottom:14px;opacity:0.5;}
+.empty-h{font-size:15px;font-weight:600;color:var(--c-ink2);margin-bottom:6px;}
+.empty-p{font-size:13px;color:var(--c-muted);}
+
+.mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:1px solid var(--c-border);z-index:100;
+  padding-bottom:env(safe-area-inset-bottom);}
+.mob-nav-row{display:flex;}
+.mob-nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px 4px 7px;border:none;background:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;
+  color:var(--c-muted);gap:3px;transition:color 0.15s;position:relative;}
+.mob-nb.active{color:var(--c-brand);}
+.mob-nb-icon{font-size:19px;}
+.mob-add-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:6px;border:none;background:var(--c-brand);cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:#fff;gap:3px;}
+.mob-add-dot{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.18);
+  display:flex;align-items:center;justify-content:center;font-size:20px;}
+.mob-nb-badge{position:absolute;top:5px;right:calc(50% - 18px);background:var(--c-red);
+  color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;min-width:16px;text-align:center;}
+.mob-nb-badge.amber{background:var(--c-amber);}
+
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:99;
+  backdrop-filter:blur(2px);}
+.sb-overlay.open{display:block;}
+
+@media(max-width:900px){
+  .auth-layout{grid-template-columns:1fr;}
+  .auth-left{display:none;}
+  .auth-right{border-left:none;background:var(--c-brand);}
+  .auth-card{border-radius:20px;}
+
+  .sidebar{transform:translateX(calc(-1 * var(--sb-w)));}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar{padding:0 16px;}
+  .mob-menu-btn,.mob-user-btn{display:flex;}
+  .btn-primary.desktop-only,.crit-chip{display:none;}
+  .content{padding:16px;padding-bottom:76px;}
+  .stat-row{grid-template-columns:1fr 1fr;}
+  .grid-2,.grid-31,.grid-13{grid-template-columns:1fr;}
+  .mob-nav{display:block;}
+  .page-title{font-size:17px;}
+}
+@media(max-width:480px){
+  .stat-row{grid-template-columns:1fr 1fr;}
+  .stat-value{font-size:34px;}
+  .demand-summary{grid-template-columns:1fr;gap:10px;}
+  .form-row{grid-template-columns:1fr;}
+  .tbl-filters{flex-direction:column;width:100%;align-items:stretch;}
+  .search-input-wrap input{width:100%;}
+  .search-input-wrap{flex:1;}
+}
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-bg"></div>
+  <div class="auth-dots"></div>
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">📦</div>
+        <span class="auth-logo-name">StockGuard</span>
+      </div>
+      <h1 class="auth-hero">Manage stock.<br/>Prevent waste.<br/><em>Save money.</em></h1>
+      <p class="auth-tagline">A complete real-time inventory system that tracks expiry dates, monitors product demand, and alerts you before financial losses happen.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-emoji">🔔</div><div class="feat-h">Expiry Alerts</div><div class="feat-p">4-level alerts: Critical, Warning, Monitor, Safe</div></div>
+        <div class="feat"><div class="feat-emoji">📊</div><div class="feat-h">Analytics</div><div class="feat-p">Live charts showing stock health at a glance</div></div>
+        <div class="feat"><div class="feat-emoji">🧠</div><div class="feat-h">Demand Intel</div><div class="feat-p">Detects products with no movement early</div></div>
+        <div class="feat"><div class="feat-emoji">🔒</div><div class="feat-h">Private & Secure</div><div class="feat-p">Each account's data is fully isolated</div></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <h2 class="auth-card-title">Welcome back</h2>
+        <p class="auth-card-sub">Sign in to your StockGuard account</p>
+        <div class="auth-tabs">
+          <button class="auth-tab-btn active" id="tab-in" onclick="switchTab('in')">Sign In</button>
+          <button class="auth-tab-btn" id="tab-up" onclick="switchTab('up')">Create Account</button>
+        </div>
+        <div class="msg-box" id="auth-msg"></div>
+
+        <div id="form-in">
+          <div class="fl">
+            <label>Email Address</label>
+            <input class="fi" type="email" id="l-email" placeholder="you@example.com" autocomplete="email"/>
+          </div>
+          <div class="fl">
+            <label><a class="forgot" onclick="doForgot()">Forgot password?</a>Password</label>
+            <div class="pw-wrap">
+              <input class="fi" type="password" id="l-pass" placeholder="Your password"/>
+              <button class="pw-eye" onclick="togglePw('l-pass',this)">👁</button>
+            </div>
+          </div>
+          <button class="btn-full" id="btn-login" onclick="doLogin()">Sign In</button>
+          <div class="divider"><span>or continue with</span></div>
+          <button class="google-btn" onclick="doGoogle()"><svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google</button>
+        </div>
+
+        <div id="form-up" style="display:none">
+          <div class="fl">
+            <label>Full Name</label>
+            <input class="fi" type="text" id="s-name" placeholder="Your name"/>
+          </div>
+          <div class="fl">
+            <label>Email Address</label>
+            <input class="fi" type="email" id="s-email" placeholder="you@example.com"/>
+          </div>
+          <div class="fl">
+            <div class="row">
+              <div>
+                <label>Password</label>
+                <div class="pw-wrap"><input class="fi" type="password" id="s-pass" placeholder="Min. 6 characters" style="padding-right:40px"/><button class="pw-eye" onclick="togglePw('s-pass',this)">👁</button></div>
+              </div>
+              <div>
+                <label>Confirm</label>
+                <input class="fi" type="password" id="s-conf" placeholder="Repeat password"/>
+              </div>
+            </div>
+          </div>
+          <button class="btn-full" id="btn-signup" onclick="doSignup()">Create Account</button>
+          <div class="divider"><span>or continue with</span></div>
+          <button class="google-btn" onclick="doGoogle()"><svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google</button>
+        </div>
+        <p class="auth-footer-note">🔒 Secured by Firebase Authentication</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app-screen">
+  <div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">📦</div>
+        <div class="sb-logo-text">
+          <div class="name">StockGuard</div>
+          <div class="tagline">Inventory System</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-nav" id="sb-nav-items"></div>
+    <div class="sb-foot">
+      <div class="sb-user" id="sb-user-row" onclick="toggleSbDrop()">
+        <div class="sb-av" id="sb-av"></div>
+        <div class="sb-uinfo">
+          <div class="sb-uname" id="sb-uname"></div>
+          <div class="sb-uemail" id="sb-uemail"></div>
+        </div>
+        <span class="sb-caret">⌄</span>
+        <div class="sb-dropdown" id="sb-drop">
+          <div class="sb-dd-item" id="sb-dd-name-row" style="cursor:default;"></div>
+          <div class="sb-dd-sep"></div>
+          <div class="sb-dd-item danger" onclick="doLogout()">🚪 Sign Out</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button class="mob-menu-btn" onclick="openSidebar()">☰</button>
+        <div class="topbar-left">
+          <div class="page-title" id="page-title"></div>
+          <div class="page-sub" id="page-sub"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div id="crit-chip-wrap"></div>
+        <button class="btn-primary desktop-only" id="desktop-add-btn" onclick="openAdd()">
+          <span>＋</span> Add Stock
+        </button>
+        <div class="mob-user-wrap">
+          <button class="mob-user-btn" id="mob-user-btn" onclick="toggleMobUser(event)"></button>
+          <div class="mob-user-menu" id="mob-user-menu">
+            <div class="mob-menu-header">
+              <div class="mob-menu-name" id="mob-menu-name"></div>
+              <div class="mob-menu-email" id="mob-menu-email"></div>
+            </div>
+            <div class="mob-menu-item danger" onclick="doLogout()">🚪 Sign Out</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content" id="content"></div>
+  </div>
+
+  <div class="mob-nav">
+    <div class="mob-nav-row">
+      <button class="mob-nb active" id="mn-dashboard" onclick="goTab('dashboard')"><span class="mob-nb-icon">🏠</span>Home</button>
+      <button class="mob-nb" id="mn-inventory" onclick="goTab('inventory')"><span class="mob-nb-icon">📋</span>Stock</button>
+      <button class="mob-add-btn" onclick="openAdd()"><div class="mob-add-dot">＋</div><span>Add</span></button>
+      <button class="mob-nb" id="mn-alerts" onclick="goTab('alerts')" style="position:relative;"><span class="mob-nb-icon">🔔</span>Alerts<span class="mob-nb-badge hide" id="mn-crit-badge"></span></button>
+      <button class="mob-nb" id="mn-demand" onclick="goTab('demand')" style="position:relative;"><span class="mob-nb-icon">📊</span>Demand<span class="mob-nb-badge amber hide" id="mn-dem-badge"></span></button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hide" id="stock-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title" id="modal-h">Add New Stock</h2>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Product Name *</label>
+      <input class="form-input" id="f-name" placeholder="e.g. Whole Milk 1L, Amoxicillin 500mg"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select class="form-input" id="f-cat">
+          <option value="">Select category</option>
+          <option>Food & Beverage</option><option>Medicine</option><option>General Retail</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Godown / Location *</label>
+        <select class="form-input" id="f-godown">
+          <option value="">Select location</option>
+          <option>Warehouse A</option><option>Warehouse B</option>
+          <option>Pharma Store</option><option>Retail Store</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Batch Number *</label>
+        <input class="form-input" id="f-batch" placeholder="e.g. FB-2024-001"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Expiry Date *</label>
+        <input class="form-input" type="date" id="f-expiry"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantity *</label>
+        <input class="form-input" type="number" id="f-qty" placeholder="e.g. 200" min="1"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Unit</label>
+        <select class="form-input" id="f-unit">
+          <option>units</option><option>strips</option><option>bags</option>
+          <option>bottles</option><option>packs</option><option>boxes</option><option>kg</option><option>litres</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Last Movement Date *</label>
+      <input class="form-input" type="date" id="f-move"/>
+      <p class="form-hint">Last date this product was sold or received — used to track demand</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" id="btn-save" onclick="saveStock()">Save Stock</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hide" id="del-modal" onclick="if(event.target===this)closeDelModal()">
+  <div class="modal del-modal">
+    <div class="del-icon">🗑️</div>
+    <div class="del-title">Delete this item?</div>
+    <div class="del-msg" id="del-msg"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeDelModal()">Cancel</button>
+      <button class="btn-del-confirm" onclick="confirmDel()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getFirestore,collection,addDoc,onSnapshot,doc,updateDoc,deleteDoc,serverTimestamp}
+  from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,
+  signOut,updateProfile,GoogleAuthProvider,signInWithPopup,sendPasswordResetEmail}
+  from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const cfg={apiKey:"AIzaSyBJwRqvW0MapBXt5H2uWiK5KVrvkcmaNUQ",authDomain:"stockguard-5bf08.firebaseapp.com",
+  projectId:"stockguard-5bf08",storageBucket:"stockguard-5bf08.firebasestorage.app",
+  messagingSenderId:"264160244672",appId:"1:264160244672:web:fe39cde4754acd98f0ce25"};
+const app=initializeApp(cfg);
+const db=getFirestore(app);
+const auth=getAuth(app);
+const gp=new GoogleAuthProvider();
+
+let stock=[],tab="dashboard",editId=null,delId=null,user=null,unsub=null,charts={};
+const today=new Date();today.setHours(0,0,0,0);
+
+const daysLeft=e=>Math.ceil((new Date(e)-today)/86400000);
+const daysSince=d=>Math.max(0,Math.floor((today-new Date(d))/86400000));
+const expiryStatus=d=>d<=7?"crit":d<=30?"warn":d<=90?"mon":"safe";
+const demandStatus=d=>d>=60?"none":d>=30?"low":"ok";
+const enrich=i=>({...i,dl:daysLeft(i.expiry),dsm:daysSince(i.lastMovement),
+  es:expiryStatus(daysLeft(i.expiry)),ds:demandStatus(daysSince(i.lastMovement))});
+
+const ES={
+  crit:{label:"Critical",badge:"b-red",days:"≤ 7 days",cls:"crit"},
+  warn:{label:"Expiring Soon",badge:"b-amber",days:"≤ 30 days",cls:"warn"},
+  mon:{label:"Monitor",badge:"b-blue",days:"≤ 90 days",cls:"mon"},
+  safe:{label:"Safe",badge:"b-green",days:"> 90 days",cls:""},
+};
+const DS={
+  ok:{label:"In Demand",badge:"b-green",icon:"↑",advice:"Moving well. Maintain current stock levels."},
+  low:{label:"Low Demand",badge:"b-amber",icon:"▼",advice:"No movement 30+ days. Consider running promotions."},
+  none:{label:"No Demand",badge:"b-red",icon:"✕",advice:"No movement 60+ days. Clear stock immediately to avoid loss."},
+};
+
+function toast(msg,type="ok"){
+  document.querySelectorAll(".toast").forEach(t=>t.remove());
+  const t=document.createElement("div");
+  t.className=`toast ${type}`;
+  t.textContent=(type==="ok"?"✓ ":"✕ ")+msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+function nukeCharts(){Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};}
+
+onAuthStateChanged(auth,u=>{
+  if(u){user=u;showApp(u);subscribeStock();}
+  else{user=null;if(unsub){unsub();unsub=null;}showAuth();}
+});
+
+function showAuth(){
+  document.getElementById("auth-screen").style.display="block";
+  document.getElementById("app-screen").style.display="none";
+  nukeCharts();
+}
+function showApp(u){
+  document.getElementById("auth-screen").style.display="none";
+  document.getElementById("app-screen").style.display="block";
+  const init=(u.displayName||u.email||"U")[0].toUpperCase();
+  const name=u.displayName||"User";
+  const email=u.email||"";
+
+  document.getElementById("sb-av").textContent=init;
+  document.getElementById("sb-uname").textContent=name;
+  document.getElementById("sb-uemail").textContent=email;
+  document.getElementById("sb-dd-name-row").innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--c-ink)">${name}</div><div style="font-size:11px;color:var(--c-muted)">${email}</div>`;
+
+  document.getElementById("mob-user-btn").textContent=init;
+  document.getElementById("mob-menu-name").textContent=name;
+  document.getElementById("mob-menu-email").textContent=email;
+}
+function subscribeStock(){
+  if(unsub)unsub();
+  unsub=onSnapshot(collection(db,"users",user.uid,"stock"),snap=>{
+    stock=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderNav();renderContent();
+  },err=>toast("Database error: "+err.message,"err"));
+}
+
+window.switchTab=function(t){
+  ["in","up"].forEach(k=>{
+    document.getElementById("form-"+k).style.display=k===t?"block":"none";
+    document.getElementById("tab-"+k).className="auth-tab-btn"+(k===t?" active":"");
+  });
+  const m=document.getElementById("auth-msg");m.style.display="none";
+};
+function setMsg(msg,type){
+  const m=document.getElementById("auth-msg");
+  m.textContent=msg;m.className=`msg-box ${type}`;m.style.display="block";
+}
+function fbErr(code){
+  return({"auth/user-not-found":"No account with this email.","auth/wrong-password":"Wrong password.",
+    "auth/email-already-in-use":"Email already in use.","auth/weak-password":"Password too short (min 6).",
+    "auth/invalid-email":"Invalid email.","auth/too-many-requests":"Too many attempts. Please wait.",
+    "auth/popup-closed-by-user":"Sign-in cancelled.","auth/invalid-credential":"Invalid email or password."})[code]
+    ||"Something went wrong. Please try again.";
+}
+window.doLogin=async function(){
+  const e=document.getElementById("l-email").value.trim();
+  const p=document.getElementById("l-pass").value;
+  if(!e||!p){setMsg("Please enter email and password.","err");return;}
+  const b=document.getElementById("btn-login");b.disabled=true;b.textContent="Signing in…";
+  try{await signInWithEmailAndPassword(auth,e,p);}
+  catch(err){setMsg(fbErr(err.code),"err");b.disabled=false;b.textContent="Sign In";}
+};
+window.doSignup=async function(){
+  const n=document.getElementById("s-name").value.trim();
+  const e=document.getElementById("s-email").value.trim();
+  const p=document.getElementById("s-pass").value;
+  const c=document.getElementById("s-conf").value;
+  if(!n||!e||!p){setMsg("Please fill all fields.","err");return;}
+  if(p!==c){setMsg("Passwords do not match.","err");return;}
+  const b=document.getElementById("btn-signup");b.disabled=true;b.textContent="Creating…";
+  try{const cr=await createUserWithEmailAndPassword(auth,e,p);
+    await updateProfile(cr.user,{displayName:n});
+    setMsg("Account created! Welcome to StockGuard 🎉","ok");}
+  catch(err){setMsg(fbErr(err.code),"err");b.disabled=false;b.textContent="Create Account";}
+};
+window.doGoogle=async function(){
+  document.getElementById("auth-msg").style.display="none";
+  try{await signInWithPopup(auth,gp);}catch(err){setMsg(fbErr(err.code),"err");}
+};
+window.doForgot=async function(){
+  const e=document.getElementById("l-email").value.trim();
+  if(!e){setMsg("Enter your email above first, then click Forgot Password.","err");return;}
+  try{await sendPasswordResetEmail(auth,e);setMsg("Reset email sent! Check your inbox.","ok");}
+  catch(err){setMsg(fbErr(err.code),"err");}
+};
+window.doLogout=async function(){
+  closeSbDrop();closeMobUser();
+  await signOut(auth);toast("Signed out successfully.");
+};
+window.togglePw=function(id,el){
+  const i=document.getElementById(id);
+  i.type=i.type==="password"?"text":"password";el.textContent=i.type==="password"?"👁":"🙈";
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&document.getElementById("auth-screen").style.display!=="none")
+    document.getElementById("form-in").style.display!=="none"&&doLogin();
+});
+
+window.toggleSbDrop=function(){
+  document.getElementById("sb-drop").classList.toggle("open");
+};
+function closeSbDrop(){document.getElementById("sb-drop").classList.remove("open");}
+
+window.toggleMobUser=function(e){
+  e.stopPropagation();
+  document.getElementById("mob-user-menu").classList.toggle("open");
+};
+function closeMobUser(){document.getElementById("mob-user-menu").classList.remove("open");}
+document.addEventListener("click",function(e){
+  if(!e.target.closest(".mob-user-wrap"))closeMobUser();
+  if(!e.target.closest(".sb-user"))closeSbDrop();
+});
+
+window.openSidebar=function(){
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("sb-overlay").classList.add("open");
+};
+window.closeSidebar=function(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sb-overlay").classList.remove("open");
+};
+
+const TABS=[
+  {id:"dashboard",icon:"🏠",label:"Dashboard"},
+  {id:"inventory",icon:"📋",label:"Inventory"},
+  {id:"alerts",icon:"🔔",label:"Alerts"},
+  {id:"demand",icon:"📊",label:"Demand Intel"},
+  {id:"analytics",icon:"📈",label:"Analytics"},
+];
+function renderNav(){
+  const E=stock.map(enrich);
+  const crit=E.filter(i=>i.es==="crit").length;
+  const lowdem=E.filter(i=>i.ds!=="ok").length;
+  document.getElementById("sb-nav-items").innerHTML=
+    `<div class="sb-section">Main</div>`+
+    TABS.map(t=>`<button class="sb-btn${tab===t.id?" active":""}" onclick="goTab('${t.id}')">
+      <span class="sb-icon">${t.icon}</span>${t.label}
+      ${t.id==="alerts"&&crit>0?`<span class="sb-badge red">${crit}</span>`:""}
+      ${t.id==="demand"&&lowdem>0?`<span class="sb-badge amber">${lowdem}</span>`:""}
+    </button>`).join("");
+
+  document.getElementById("crit-chip-wrap").innerHTML=
+    crit>0?`<div class="crit-chip">⚠ ${crit} Critical</div>`:"";
+
+  const mc=document.getElementById("mn-crit-badge");
+  const md=document.getElementById("mn-dem-badge");
+  if(mc){mc.textContent=crit;mc.classList.toggle("hide",crit===0);}
+  if(md){md.textContent=lowdem;md.classList.toggle("hide",lowdem===0);}
+}
+
+window.goTab=function(t){
+  nukeCharts();tab=t;renderNav();renderContent();
+  closeSidebar();
+
+  TABS.forEach(tb=>{
+    const el=document.getElementById("mn-"+tb.id);
+    if(el)el.className="mob-nb"+(tb.id===t?" active":"");
+  });
+};
+
+function setMeta(){
+  const map={dashboard:"Dashboard",inventory:"Inventory",alerts:"Expiry Alerts",
+    demand:"Demand Intelligence",analytics:"Analytics"};
+  document.getElementById("page-title").textContent=map[tab]||tab;
+  document.getElementById("page-sub").textContent=
+    `${today.toDateString()} · ${stock.length} product${stock.length!==1?"s":""} tracked`;
+}
+
+function renderContent(){
+  setMeta();
+  const c=document.getElementById("content");
+  if(tab==="dashboard"){c.innerHTML=dashHTML();attachUrgentActions();}
+  else if(tab==="inventory"){c.innerHTML=invHTML();bindInv();}
+  else if(tab==="alerts"){c.innerHTML=alertsHTML();}
+  else if(tab==="demand"){c.innerHTML=demandHTML();}
+  else if(tab==="analytics"){c.innerHTML=analyticsHTML();setTimeout(drawCharts,60);}
+}
+
+function dashHTML(){
+  const E=stock.map(enrich);
+  const byS=s=>E.filter(i=>i.es===s).length;
+  const cards=[
+    {stripe:"red",label:"Critical",val:byS("crit"),desc:"Expire within 7 days",icon:"🔴"},
+    {stripe:"amber",label:"Expiring Soon",val:byS("warn"),desc:"Expire within 30 days",icon:"🟡"},
+    {stripe:"blue",label:"Monitoring",val:byS("mon"),desc:"Expire within 90 days",icon:"🔵"},
+    {stripe:"green",label:"Safe Stock",val:byS("safe"),desc:"More than 90 days left",icon:"🟢"},
+  ];
+  const statsHTML=cards.map(c=>`
+    <div class="stat-card">
+      <div class="stat-card-stripe ${c.stripe}"></div>
+      <div class="stat-bg-icon">${c.icon}</div>
+      <div class="stat-label">${c.label}</div>
+      <div class="stat-value ${c.stripe}">${c.val}</div>
+      <div class="stat-desc">${c.desc}</div>
+    </div>`).join("");
+
+
+  const urgent=E.filter(i=>i.es==="crit"||i.es==="warn").sort((a,b)=>a.dl-b.dl).slice(0,5);
+  const urgHTML=urgent.length?urgent.map(i=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--c-surface2);">
+      <div style="min-width:0;margin-right:10px;">
+        <div style="font-size:13.5px;font-weight:600;color:var(--c-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i.name}</div>
+        <div style="font-size:11.5px;color:var(--c-muted);margin-top:1px;">${i.godown} &nbsp;·&nbsp; ${i.qty} ${i.unit}</div>
+      </div>
+      <span class="badge ${ES[i.es].badge}" style="flex-shrink:0;">${i.dl}d left</span>
+    </div>`).join("")
+    :`<div class="empty" style="padding:28px 0;"><div class="empty-emoji" style="font-size:28px;">🎉</div><div class="empty-h" style="font-size:13px;">All clear!</div></div>`;
+
+  const cats=[{name:"Food & Beverage",color:"var(--c-brand3)"},{name:"Medicine",color:"var(--c-blue)"},{name:"General Retail",color:"var(--c-amber)"}];
+  const catHTML=cats.map(cat=>{
+    const n=E.filter(i=>i.category===cat.name).length;
+    const pct=E.length?Math.round(n/E.length*100):0;
+    return`<div class="prog-row">
+      <div class="prog-label-row">
+        <span class="prog-name">${cat.name}</span>
+        <span class="prog-count" style="color:${cat.color};">${n}</span>
+      </div>
+      <div class="prog-bg"><div class="prog-fill" style="width:${pct}%;background:${cat.color};"></div></div>
+    </div>`;}).join("");
+
+  const demAlerts=E.filter(i=>i.ds!=="ok").slice(0,4);
+  const demHTML=demAlerts.length?demAlerts.map(i=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--c-surface2);">
+      <div style="min-width:0;margin-right:10px;">
+        <div style="font-size:13px;font-weight:600;color:var(--c-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i.name}</div>
+        <div style="font-size:11.5px;color:var(--c-muted);">${i.dsm} days no movement</div>
+      </div>
+      <span class="badge ${DS[i.ds].badge}" style="flex-shrink:0;">${DS[i.ds].label}</span>
+    </div>`).join("")
+    :`<div class="empty" style="padding:28px 0;"><div class="empty-emoji" style="font-size:28px;">✅</div><div class="empty-h" style="font-size:13px;">All products moving!</div></div>`;
+
+  return`
+    <div class="stat-row">${statsHTML}</div>
+    <div class="grid-31">
+      <div class="card">
+        <div class="card-head"><div class="card-title">⚠ Urgent Attention</div><div class="card-sub">Items expiring within 30 days</div></div>
+        <div class="card-body" id="urgent-body">${urgHTML}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Stock by Category</div></div>
+          <div class="card-body">${catHTML}</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">🧠 Demand Alerts</div></div>
+          <div class="card-body">${demHTML}</div>
+        </div>
+      </div>
+    </div>`;
+}
+function attachUrgentActions(){}
+
+function invHTML(filtered){
+  const E=(filtered||stock.map(enrich)).sort((a,b)=>a.dl-b.dl);
+  const rows=E.length?E.map(i=>`
+    <tr class="trow">
+      <td><div class="prod-name">${i.name}</div><div class="prod-cat">${i.category}</div></td>
+      <td><span class="mono">${i.batch}</span></td>
+      <td><strong>${i.qty}</strong> <span style="color:var(--c-muted);font-size:11.5px;">${i.unit}</span></td>
+      <td style="font-size:12.5px;color:var(--c-muted);">${i.godown}</td>
+      <td style="font-size:12.5px;">${i.expiry}</td>
+      <td><span class="days-big" style="color:${i.es==="crit"?"var(--c-red)":i.es==="warn"?"var(--c-amber)":i.es==="mon"?"var(--c-blue)":"var(--c-green)"};">${i.dl}d</span></td>
+      <td><span class="badge ${ES[i.es].badge}">${ES[i.es].label}</span></td>
+      <td><span class="badge ${DS[i.ds].badge}">${DS[i.ds].icon} ${DS[i.ds].label}</span></td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="act-btn act-edit eb" data-id="${i.id}">Edit</button>
+        <button class="act-btn act-del db" data-id="${i.id}" data-name="${i.name}">Delete</button>
+      </div></td>
+    </tr>`)
+    .join(""):`<tr><td colspan="9"><div class="empty"><div class="empty-emoji">📦</div><div class="empty-h">No stock added yet</div><div class="empty-p">Click "+ Add Stock" to get started</div></div></td></tr>`;
+
+  return`
+    <div class="card">
+      <div class="tbl-toolbar">
+        <div><span class="tbl-title">All Stock Items</span><span class="tbl-count">${E.length} item${E.length!==1?"s":""}</span></div>
+        <div class="tbl-filters">
+          <div class="search-input-wrap"><span>🔍</span><input id="inv-q" placeholder="Search product, batch, godown…" oninput="filterInv()"/></div>
+          <select class="filter-sel" id="inv-cat" onchange="filterInv()">
+            <option value="">All Categories</option>
+            <option>Food & Beverage</option><option>Medicine</option><option>General Retail</option>
+          </select>
+          <select class="filter-sel" id="inv-st" onchange="filterInv()">
+            <option value="">All Statuses</option>
+            <option value="crit">Critical</option><option value="warn">Expiring Soon</option>
+            <option value="mon">Monitor</option><option value="safe">Safe</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr>
+          <th>Product</th><th>Batch</th><th>Qty</th><th>Location</th>
+          <th>Expiry</th><th>Days</th><th>Status</th><th>Demand</th><th>Actions</th>
+        </tr></thead><tbody id="inv-tbody">${rows}</tbody></table>
+      </div>
+    </div>`;
+}
+function bindInv(){
+  document.querySelectorAll(".eb").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();openEdit(b.dataset.id);}));
+  document.querySelectorAll(".db").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();openDel(b.dataset.id,b.dataset.name);}));
+}
+window.filterInv=function(){
+  const q=(document.getElementById("inv-q")?.value||"").toLowerCase();
+  const cat=document.getElementById("inv-cat")?.value||"";
+  const st=document.getElementById("inv-st")?.value||"";
+  let d=stock.map(enrich);
+  if(q)d=d.filter(i=>i.name.toLowerCase().includes(q)||i.batch.toLowerCase().includes(q)||i.godown.toLowerCase().includes(q));
+  if(cat)d=d.filter(i=>i.category===cat);
+  if(st)d=d.filter(i=>i.es===st);
+  d.sort((a,b)=>a.dl-b.dl);
+  const rows=d.length?d.map(i=>`
+    <tr class="trow">
+      <td><div class="prod-name">${i.name}</div><div class="prod-cat">${i.category}</div></td>
+      <td><span class="mono">${i.batch}</span></td>
+      <td><strong>${i.qty}</strong> <span style="color:var(--c-muted);font-size:11.5px;">${i.unit}</span></td>
+      <td style="font-size:12.5px;color:var(--c-muted);">${i.godown}</td>
+      <td style="font-size:12.5px;">${i.expiry}</td>
+      <td><span class="days-big" style="color:${i.es==="crit"?"var(--c-red)":i.es==="warn"?"var(--c-amber)":i.es==="mon"?"var(--c-blue)":"var(--c-green)"};">${i.dl}d</span></td>
+      <td><span class="badge ${ES[i.es].badge}">${ES[i.es].label}</span></td>
+      <td><span class="badge ${DS[i.ds].badge}">${DS[i.ds].icon} ${DS[i.ds].label}</span></td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="act-btn act-edit eb" data-id="${i.id}">Edit</button>
+        <button class="act-btn act-del db" data-id="${i.id}" data-name="${i.name}">Delete</button>
+      </div></td>
+    </tr>`)
+    .join(""):`<tr><td colspan="9"><div class="empty"><div class="empty-emoji">🔍</div><div class="empty-h">No results found</div></div></td></tr>`;
+  document.getElementById("inv-tbody").innerHTML=rows;
+  bindInv();
+};
+
+function alertsHTML(){
+  const items=stock.map(enrich).filter(i=>i.es!=="safe").sort((a,b)=>a.dl-b.dl);
+  if(!items.length)return`<div class="empty"><div class="empty-emoji">🎉</div><div class="empty-h">No active alerts!</div><div class="empty-p">All your stock is safe — well done.</div></div>`;
+  return`<div class="alert-list">${items.map(i=>{
+    const chip=i.es==="crit"?"red":i.es==="warn"?"amber":"blue";
+    const label=i.es==="crit"?"⚡ Dispatch Now":i.es==="warn"?"📢 Plan Sale":"🔍 Review";
+    return`<div class="alert-item ${i.es}">
+      <div class="alert-circle ${i.es}"><span class="alert-days ${i.es}">${i.dl}d</span></div>
+      <div class="alert-info">
+        <div class="alert-name">${i.name}</div>
+        <div class="alert-meta">Batch: ${i.batch} &nbsp;·&nbsp; ${i.qty} ${i.unit} &nbsp;·&nbsp; ${i.godown}</div>
+        <div class="alert-meta" style="margin-top:1px;">Expiry: ${i.expiry}</div>
+      </div>
+      <span class="badge ${ES[i.es].badge}" style="align-self:flex-start;">${ES[i.es].label}</span>
+      <button class="act-chip ${chip}">${label}</button>
+    </div>`;}).join("")}</div>`;
+}
+
+function demandHTML(){
+  const E=stock.map(enrich).sort((a,b)=>b.dsm-a.dsm);
+  const c={ok:E.filter(i=>i.ds==="ok").length,low:E.filter(i=>i.ds==="low").length,none:E.filter(i=>i.ds==="none").length};
+  const rows=E.length?E.map(i=>`
+    <tr class="trow">
+      <td><div class="prod-name">${i.name}</div><div class="prod-cat">${i.category}</div></td>
+      <td style="font-size:12.5px;color:var(--c-muted);">${i.godown}</td>
+      <td><strong>${i.qty}</strong> <span style="font-size:11.5px;color:var(--c-muted);">${i.unit}</span></td>
+      <td><span class="days-big" style="color:${i.ds==="none"?"var(--c-red)":i.ds==="low"?"var(--c-amber)":"var(--c-green)"};">${i.dsm}d</span></td>
+      <td><span class="badge ${DS[i.ds].badge}">${DS[i.ds].icon} ${DS[i.ds].label}</span></td>
+      <td style="font-size:12px;color:var(--c-muted);max-width:190px;">${DS[i.ds].advice}</td>
+    </tr>`)
+    .join(""):`<tr><td colspan="6"><div class="empty"><div class="empty-emoji">📊</div><div class="empty-h">Add stock to see demand data</div></div></td></tr>`;
+  return`
+    <div class="demand-summary">
+      <div class="dem-card green"><div class="dem-val">${c.ok}</div><div class="dem-lbl">In Demand</div></div>
+      <div class="dem-card amber"><div class="dem-val">${c.low}</div><div class="dem-lbl">Low Demand</div></div>
+      <div class="dem-card red"><div class="dem-val">${c.none}</div><div class="dem-lbl">No Demand</div></div>
+    </div>
+    <div class="info-strip">📌 <strong>How it works:</strong> Products with no movement for <strong>30+ days → Low Demand</strong> &nbsp;|&nbsp; <strong>60+ days → No Demand</strong>. Update "Last Movement Date" whenever stock is sold or dispatched.</div>
+    <div class="card">
+      <div class="tbl-toolbar"><span class="tbl-title">Demand Analysis — All Products</span></div>
+      <div class="tbl-wrap">
+        <table><thead><tr>
+          <th>Product</th><th>Location</th><th>Qty</th><th>Days Since Movement</th><th>Demand Status</th><th>Owner Advice</th>
+        </tr></thead><tbody>${rows}</tbody></table>
+      </div>
+    </div>`;
+}
+
+function analyticsHTML(){
+  const E=stock.map(enrich);
+  const total=E.length;
+  const totalQty=E.reduce((s,i)=>s+Number(i.qty||0),0);
+  const critPct=total?Math.round(E.filter(i=>i.es==="crit").length/total*100):0;
+  const ndPct=total?Math.round(E.filter(i=>i.ds==="none").length/total*100):0;
+  return`
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-card-stripe blue"></div><div class="stat-bg-icon">📦</div><div class="stat-label">Total Products</div><div class="stat-value blue">${total}</div><div class="stat-desc">across all locations</div></div>
+      <div class="stat-card"><div class="stat-card-stripe green"></div><div class="stat-bg-icon">🔢</div><div class="stat-label">Total Units</div><div class="stat-value green">${totalQty.toLocaleString()}</div><div class="stat-desc">in stock right now</div></div>
+      <div class="stat-card"><div class="stat-card-stripe red"></div><div class="stat-bg-icon">⚠</div><div class="stat-label">Critical Rate</div><div class="stat-value red">${critPct}%</div><div class="stat-desc">of stock is critical</div></div>
+      <div class="stat-card"><div class="stat-card-stripe amber"></div><div class="stat-bg-icon">📉</div><div class="stat-label">No Demand</div><div class="stat-value amber">${ndPct}%</div><div class="stat-desc">of stock not moving</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-head"><div class="card-title">Expiry Status Distribution</div><div class="card-sub">All products by expiry health</div></div><div class="card-body"><div class="chart-box"><canvas id="ch-expiry"></canvas></div></div></div>
+      <div class="card"><div class="card-head"><div class="card-title">Stock by Category</div><div class="card-sub">Product count per category</div></div><div class="card-body"><div class="chart-box"><canvas id="ch-cat"></canvas></div></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-head"><div class="card-title">Demand Intelligence</div><div class="card-sub">Products grouped by demand level</div></div><div class="card-body"><div class="chart-box"><canvas id="ch-demand"></canvas></div></div></div>
+      <div class="card"><div class="card-head"><div class="card-title">Stock by Location</div><div class="card-sub">Items per godown</div></div><div class="card-body"><div class="chart-box"><canvas id="ch-godown"></canvas></div></div></div>
+    </div>`;
+}
+function drawCharts(){
+  const E=stock.map(enrich);
+  const base={responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:"bottom",labels:{font:{family:"DM Sans",size:11},padding:14,usePointStyle:true}}}};
+
+  const ce=document.getElementById("ch-expiry");
+  if(ce)charts.expiry=new Chart(ce,{type:"doughnut",data:{
+    labels:["Critical","Expiring Soon","Monitor","Safe"],
+    datasets:[{data:[E.filter(i=>i.es==="crit").length,E.filter(i=>i.es==="warn").length,E.filter(i=>i.es==="mon").length,E.filter(i=>i.es==="safe").length],
+      backgroundColor:["#C0392B","#B7600A","#1A5C8A","#1B6B3A"],
+      borderWidth:3,borderColor:"#fff",hoverOffset:8}]
+  },options:{...base,cutout:"62%"}});
+
+  const cats=["Food & Beverage","Medicine","General Retail"];
+  const cc=document.getElementById("ch-cat");
+  if(cc)charts.cat=new Chart(cc,{type:"bar",data:{
+    labels:cats,
+    datasets:[{label:"Products",data:cats.map(c=>E.filter(i=>i.category===c).length),
+      backgroundColor:["rgba(27,107,58,0.8)","rgba(26,92,138,0.8)","rgba(183,96,10,0.8)"],
+      borderRadius:7,borderSkipped:false,barThickness:40}]
+  },options:{...base,plugins:{...base.plugins,legend:{display:false}},
+    scales:{y:{beginAtZero:true,grid:{color:"rgba(0,0,0,0.04)"},ticks:{font:{family:"DM Sans",size:11}}},
+      x:{grid:{display:false},ticks:{font:{family:"DM Sans",size:11}}}}}});
+
+  const cd=document.getElementById("ch-demand");
+  if(cd)charts.demand=new Chart(cd,{type:"doughnut",data:{
+    labels:["In Demand","Low Demand","No Demand"],
+    datasets:[{data:[E.filter(i=>i.ds==="ok").length,E.filter(i=>i.ds==="low").length,E.filter(i=>i.ds==="none").length],
+      backgroundColor:["#1B6B3A","#B7600A","#C0392B"],
+      borderWidth:3,borderColor:"#fff",hoverOffset:8}]
+  },options:{...base,cutout:"62%"}});
+
+  const godowns=["Warehouse A","Warehouse B","Pharma Store","Retail Store"];
+  const cg=document.getElementById("ch-godown");
+  if(cg)charts.godown=new Chart(cg,{type:"bar",data:{
+    labels:godowns,
+    datasets:[{label:"Items",data:godowns.map(g=>E.filter(i=>i.godown===g).length),
+      backgroundColor:"rgba(26,92,138,0.75)",borderRadius:7,borderSkipped:false,barThickness:36}]
+  },options:{...base,plugins:{...base.plugins,legend:{display:false}},
+    scales:{y:{beginAtZero:true,grid:{color:"rgba(0,0,0,0.04)"},ticks:{font:{family:"DM Sans",size:11}}},
+      x:{grid:{display:false},ticks:{font:{family:"DM Sans",size:10}}}}}});
+}
+
+window.openAdd=function(){
+  editId=null;
+  document.getElementById("modal-h").textContent="Add New Stock";
+  document.getElementById("btn-save").textContent="Save Stock";
+  ["f-name","f-batch","f-qty","f-expiry","f-move"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("f-cat").value="";
+  document.getElementById("f-godown").value="";
+  document.getElementById("f-unit").value="units";
+  document.getElementById("stock-modal").classList.remove("hide");
+};
+window.openEdit=function(id){
+  const it=stock.find(i=>i.id===id);if(!it)return;
+  editId=id;
+  document.getElementById("modal-h").textContent="Edit Stock";
+  document.getElementById("btn-save").textContent="Update";
+  document.getElementById("f-name").value=it.name||"";
+  document.getElementById("f-batch").value=it.batch||"";
+  document.getElementById("f-qty").value=it.qty||"";
+  document.getElementById("f-expiry").value=it.expiry||"";
+  document.getElementById("f-cat").value=it.category||"";
+  document.getElementById("f-godown").value=it.godown||"";
+  document.getElementById("f-unit").value=it.unit||"units";
+  document.getElementById("f-move").value=it.lastMovement||"";
+  document.getElementById("stock-modal").classList.remove("hide");
+};
+window.closeModal=function(){document.getElementById("stock-modal").classList.add("hide");editId=null;};
+window.saveStock=async function(){
+  const name=document.getElementById("f-name").value.trim();
+  const batch=document.getElementById("f-batch").value.trim();
+  const qty=parseInt(document.getElementById("f-qty").value)||0;
+  const expiry=document.getElementById("f-expiry").value;
+  const category=document.getElementById("f-cat").value;
+  const godown=document.getElementById("f-godown").value;
+  const unit=document.getElementById("f-unit").value;
+  const lastMovement=document.getElementById("f-move").value;
+  if(!name||!batch||!qty||!expiry||!category||!godown||!lastMovement){toast("Please fill all required fields.","err");return;}
+  const data={name,batch,qty,expiry,category,godown,unit,lastMovement,updatedAt:serverTimestamp()};
+  const b=document.getElementById("btn-save");b.disabled=true;b.textContent="Saving…";
+  try{
+    if(editId)await updateDoc(doc(db,"users",user.uid,"stock",editId),data);
+    else{data.createdAt=serverTimestamp();await addDoc(collection(db,"users",user.uid,"stock"),data);}
+    toast(editId?"Stock updated ✓":"Stock added ✓");closeModal();
+  }catch(e){toast("Error: "+e.message,"err");}
+  finally{b.disabled=false;b.textContent=editId?"Update":"Save Stock";}
+};
+window.openDel=function(id,name){
+  delId=id;
+  document.getElementById("del-msg").textContent=`"${name}" will be permanently deleted from your inventory. This cannot be undone.`;
+  document.getElementById("del-modal").classList.remove("hide");
+};
+window.closeDelModal=function(){document.getElementById("del-modal").classList.add("hide");delId=null;};
+window.confirmDel=async function(){
+  if(!delId)return;
+  try{await deleteDoc(doc(db,"users",user.uid,"stock",delId));toast("Item deleted.","err");closeDelModal();}
+  catch(e){toast("Error: "+e.message,"err");}
+};
+</script>
+</body>
+</html>
